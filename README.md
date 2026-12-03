@@ -9,8 +9,9 @@ picker with live color previews, while keeping your text readable.
 ![Jellyfish rising behind a terminal listing](docs/jellyfish.png)
 
 - **41 gradients**, from deep (`orchid`, `velvet`, `coals`) to vivid
-  (`wildfire`, `lagoon`, `prism`), still or, for six pairs, slowly fading
-  into each other and back with `-a`
+  (`wildfire`, `lagoon`, `prism`), as a smooth linear ramp or soft, cloudy
+  plasma (`-t plasma`), still or animated with `-a` (drifting plasma on any
+  gradient, and slowly fading into its partner and back for six pairs)
 - **Four animated scenes:** `jellyfish`, sea nettles drifting up through
   deep water; `matrix`, slow, muted falling code, softly glowing, in three
   planes of depth; `hearth`, for winter, a fire crackling in a brick
@@ -73,11 +74,13 @@ config-file = ?~/.config/ghostty-bg/ghostty-bg.conf
 | `ghostty-bg -p` | pick one in fzf, then set its opacity and animation |
 | `ghostty-bg orchid` | switch to a gradient, scene or image by name |
 | `ghostty-bg -o 0.4 wildfire` | switch, at an opacity remembered for next time |
+| `ghostty-bg -t plasma orchid` | switch to a static, cloudy plasma gradient |
 | `ghostty-bg -a reef` | switch to a gradient that slowly fades into its partner (`tropic`) and back |
+| `ghostty-bg -t plasma -a reef` | animated plasma fading between `reef` and `tropic` (or drifting on any single gradient) |
 | `ghostty-bg ~/Pictures/sky.jpg` | copy an image in and switch to it |
 | `ghostty-bg -r` / `-R` | back to the starting opacity, for one or every background |
 | `ghostty-bg -n` | no background: Ghostty as it is on its own |
-| `ghostty-bg --png dusk` | save a gradient as a 3840x2160 PNG in `~/Pictures/ghostty-bg/` |
+| `ghostty-bg --png [-t plasma] dusk` | save a gradient as a 3840x2160 PNG in `~/Pictures/ghostty-bg/` |
 
 `ghostty-bg -h` has the details.
 
@@ -110,6 +113,12 @@ half-transparent, is made more opaque the same way when a gradient needs
 it.
 
 ![wildfire, with the theme's dim colors lifted](docs/wildfire.png)
+
+With `-t plasma`, the gradient's colors are distributed across a soft,
+cloudy domain-warped fBm field instead of a straight diagonal ramp, blending
+directly from color to color without dark bands or seams. It is static by
+default; adding `-a` gently drifts the plasma on any gradient, and for paired
+gradients fades between both palettes over the same cloud field.
 
 With `-a`, the shader holds both gradients of a pair and fades from one
 to the other: each shows for 30 seconds, then eases into the other over 15,
