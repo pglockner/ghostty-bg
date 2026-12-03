@@ -140,6 +140,39 @@ glsl "a fading shader compiles"
 check "-a on a gradient with no partner fails" fails bg -a thermal
 check "the listing shows a gradient's partner" bash -c 'bin/ghostty-bg | grep -q "^  orchid .*fades with abyss$"'
 
+bg -t plasma orchid >/dev/null
+check "-t plasma writes a distinct plasma shader" test -e "$shaders/orchid-0.7-plasma.glsl"
+check "a still plasma gradient isn't animated" has "$conf" '^custom-shader-animation = false$'
+check "a still plasma shader freezes time at 0" has "$shaders/orchid-0.7-plasma.glsl" 'plasma(q, 0\.0)'
+glsl "a still plasma shader compiles"
+bg -t linear orchid >/dev/null
+check "-t linear writes the linear shader" test -e "$shaders/orchid-0.7.glsl"
+bg --type=plasma -a reef >/dev/null
+check "-t plasma -a writes an animated plasma shader" test -e "$shaders/reef-0.3-plasma-animated.glsl"
+check "an animated paired plasma fades both palettes over one field" has "$shaders/reef-0.3-plasma-animated.glsl" 'mix(palette_reef(pt), palette_tropic(pt), fade())'
+check "an animated plasma gradient is animated" has "$conf" '^custom-shader-animation = true$'
+check "an animated plasma shader advances with iTime" has "$shaders/reef-0.3-plasma-animated.glsl" 'plasma(q, iTime)'
+glsl "an animated paired plasma shader compiles"
+bg -o 0.4 >/dev/null
+check "changing only the opacity keeps plasma and animation" test -e "$shaders/reef-0.4-plasma-animated.glsl"
+bg -t linear >/dev/null
+check "switching active paired plasma to linear keeps animation" test -e "$shaders/reef-0.4-animated.glsl"
+bg -r reef >/dev/null
+bg -t plasma -a thermal >/dev/null
+check "-t plasma -a works on an unpaired gradient" test -e "$shaders/thermal-0.3-plasma-animated.glsl"
+glsl "an animated unpaired plasma shader compiles"
+bg -t linear >/dev/null
+check "switching active unpaired animated plasma to linear drops animation" test -e "$shaders/thermal-0.3.glsl"
+bg -t plasma orchid >/dev/null
+bg -o 0.5 >/dev/null
+check "changing only the opacity keeps still plasma" test -e "$shaders/orchid-0.5-plasma.glsl"
+bg -r >/dev/null
+check "-r keeps still plasma while resetting opacity" test -e "$shaders/orchid-0.7-plasma.glsl"
+check "an unknown gradient type fails" fails bg -t swirl orchid
+check "-t on a scene fails" fails bg -t plasma jellyfish
+check "-t on an image fails" fails bg -t plasma sample
+check "-t with -n fails" fails bg -n -t plasma
+
 bg -a sunset >/dev/null
 bg -o 0.4 >/dev/null
 check "changing only the opacity keeps the animation" test -e "$shaders/sunset-0.4-animated.glsl"
@@ -186,6 +219,8 @@ glsl "the matrix scene compiles"
 bg glacier >/dev/null
 check "a pale gradient lifts the dim palette colors" has "$conf" '^palette = 4=#'
 check "a lifted color keeps its hue (blue stays bluest)" blue_still_blue
+bg -t plasma glacier >/dev/null
+check "a pale plasma gradient also lifts the dim palette colors" has "$conf" '^palette = 4=#'
 bg jellyfish >/dev/null
 check "a scene drops the lifted colors" lacks "$conf" '^palette'
 bg orchid >/dev/null
@@ -232,6 +267,11 @@ check "--png renders 3840x2160" test "$(im "$png" -format '%wx%h' info:)" = 3840
 check "--png starts at the first color" test "$(pixel "$png" 0,0)" = 6A1B6E
 check "--png ends at the last color" test "$(pixel "$png" 3839,2159)" = 0D4A8A
 check "--png refuses an image" fails bg --png sample
+bg --png -t plasma orchid >/dev/null
+plasma_png="$HOME/Pictures/ghostty-bg/orchid-plasma.png"
+check "--png -t plasma leaves the background alone" cmp -s "$conf" "$work/before.conf"
+check "--png -t plasma renders 3840x2160" test "$(im "$plasma_png" -format '%wx%h' info:)" = 3840x2160
+check "--png -t plasma outputs color (not grayscale)" test "$(im "$plasma_png" -format '%[colorspace]' info:)" = sRGB
 
 check "an unknown name fails" fails bg nope
 check "an opacity over 1 fails" fails bg -o 2 orchid
